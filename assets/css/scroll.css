@@ -55,6 +55,42 @@
 	pointer-events: auto;
 }
 
+.cube-category-filter {
+	position: absolute;
+	top: 28px;
+	left: 28px;
+	display: inline-flex;
+	gap: 10px;
+	z-index: 40;
+}
+
+.cube-filter-btn {
+	appearance: none;
+	-webkit-appearance: none;
+	border: 1px solid rgba(151, 170, 214, 0.32);
+	background: rgba(15, 20, 34, 0.72);
+	color: rgba(232, 237, 247, 0.88);
+	font-family: var(--font-body11);
+	font-size: 0.88rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	padding: 0.5rem 0.82rem;
+	border-radius: 999px;
+	transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.cube-filter-btn:hover {
+	transform: translateY(-1px);
+	background: rgba(26, 36, 64, 0.85);
+	border-color: rgba(197, 207, 227, 0.45);
+}
+
+.cube-filter-btn.is-active {
+	background: linear-gradient(90deg, rgba(49, 81, 245, 0.72), rgba(124, 103, 240, 0.72));
+	border-color: rgba(197, 207, 227, 0.62);
+	color: rgba(242, 245, 251, 0.98);
+}
+
 .cube-result-title {
 	font-family: var(--font-fahkwang);
 	display: inline-block;

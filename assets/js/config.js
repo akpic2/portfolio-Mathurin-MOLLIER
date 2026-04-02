@@ -107,13 +107,13 @@ const PROJECTS = [
 				live: 'https://tp-css-rainbow-photo.vercel.app/',
 				code: ''
 			},
-		metadata: {
-			date: '2024-01-20',
-			featured: false,
-			category: 'Frontend',
-			status: 'Acheve'
-		}
-	},
+			metadata: {
+				date: '2024-01-20',
+				featured: false,
+				category: ['Design', 'Dev'],
+				status: 'Acheve'
+			}
+		},
 	{
 		id: 'project-4',
 		title: 'Star Wars Experience',
@@ -144,13 +144,13 @@ const PROJECTS = [
 				live: 'https://repo3-blue.vercel.app/',
 				code: ''
 			},
-		metadata: {
-			date: '2024-02-01',
-			featured: true,
-			category: 'Frontend',
-			status: 'Acheve'
-		}
-	},
+			metadata: {
+				date: '2024-02-01',
+				featured: true,
+				category: ['Design', 'Dev'],
+				status: 'Acheve'
+			}
+		},
 	{
 		id: 'project-5',
 		title: 'DOM Product Gallery',
@@ -258,13 +258,13 @@ const PROJECTS = [
 				live: 'https://food-truck2-n1rh.vercel.app/',
 				code: ''
 			},
-		metadata: {
-			date: '2024-03-15',
-			featured: true,
-			category: 'Full Stack',
-			status: 'Acheve'
-		}
-	},
+			metadata: {
+				date: '2024-03-15',
+				featured: true,
+				category: ['Design', 'Dev'],
+				status: 'Acheve'
+			}
+		},
 	{
 		id: 'project-8',
 		title: 'Flagle Infinite',
@@ -379,46 +379,8 @@ const PROJECTS = [
 				status: 'Acheve'
 			}
 		},
-		{
-			id: 'project-11',
-			title: 'Portfolio V2',
-			subtitle: 'Experience 3D interactive',
-			shortDescription: 'Portfolio personnel avec navigation 3D par cubes, exploration des faces au scroll et direction visuelle sur mesure.',
-			description: 'Conception d une experience immersive avec Three.js, animations progressives, et interface orientee presentation de projets.',
-			cubeInfo: {
-				overview: 'Portfolio nouvelle generation centre sur l interaction, la lisibilite et une identite visuelle forte.',
-				scope: 'Architecture front, scene 3D, integration des projets et optimisation des transitions utilisateur.',
-				highlights: ['Navigation 3D', 'Interactions fluides', 'UI personnalisee'],
-				stack: 'HTML / CSS / JavaScript / Three.js',
-				status: 'En cours'
-			},
-			cubeContent: {
-				faceImage: './assets/img/exo-dream-events.png',
-				thumbnail: './assets/img/exo-dream-events.png'
-			},
-			longDescription: 'Projet principal de portfolio pour presenter mes realisations dans une experience interactive, avec un systeme de cubes explorables et un rendu visuel travaille.',
-			technologies: [
-				{ name: 'HTML', category: 'Frontend' },
-				{ name: 'CSS', category: 'Styling' },
-				{ name: 'JavaScript', category: 'Programming' },
-				{ name: 'Three.js', category: '3D' }
-			],
-			gallery: [
-				{ type: 'image', src: './assets/img/exo-dream-events.png', alt: 'Portfolio V2' }
-			],
-			links: {
-				live: 'https://flagle-infini.vercel.app/',
-				code: ''
-			},
-			metadata: {
-				date: '2026-04-02',
-				featured: true,
-				category: 'Frontend',
-				status: 'En cours'
-			}
-		},
-		{
-			id: 'project-12',
+			{
+				id: 'project-12',
 			title: 'Pulpe',
 			subtitle: 'Identite visuelle packaging',
 			shortDescription: 'Creation de visuels produit pour une boisson Pulpe avec declinaisons saveurs et rendu packaging.',
@@ -574,7 +536,11 @@ function getFeaturedProjects() {
 }
 
 function getProjectsByCategory(category) {
-	return PROJECTS.filter((project) => project.metadata.category === category);
+	return PROJECTS.filter((project) => {
+		const projectCategory = project?.metadata?.category;
+		if (Array.isArray(projectCategory)) return projectCategory.includes(category);
+		return projectCategory === category;
+	});
 }
 
 window.PROJECTS = PROJECTS;
