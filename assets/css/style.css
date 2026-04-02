@@ -1,0 +1,388 @@
+/* Corps de la page */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+    padding: 30px 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.5em;
+    color: #ffffff;
+}
+
+/* Bouton de difficulté fixe */
+#difficulty-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    border: 1px solid #333;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    z-index: 100;
+    transition: all 0.2s ease;
+}
+
+#difficulty-btn:hover {
+    background-color: #333;
+    border-color: #555;
+}
+
+/* Modal de difficulté */
+#difficulty-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+#difficulty-modal > div {
+    background: #2a2a2a;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid #333;
+}
+
+#difficulty-modal h2 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+#difficulty-modal > div > div {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+#difficulty-easy, #difficulty-medium, #difficulty-hard, #difficulty-all {
+    padding: 15px 25px;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+#difficulty-easy { background: #2ecc71; }
+#difficulty-easy:hover { background: #27ae60; }
+#difficulty-medium { background: #f39c12; }
+#difficulty-medium:hover { background: #e67e22; }
+#difficulty-hard { background: #e74c3c; }
+#difficulty-hard:hover { background: #c0392b; }
+#difficulty-all { background: #3498db; }
+#difficulty-all:hover { background: #2980b9; }
+
+/* Zone de recherche */
+#search-section {
+    position: relative;
+}
+
+#search-input-wrapper {
+    display: flex;
+    gap: 10px;
+}
+
+/* Barre de recherche */
+#country-search {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 16px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: #2a2a2a;
+    color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+#country-search:focus {
+    outline: none;
+    border-color: #555;
+    background-color: #333;
+}
+
+#country-search::placeholder {
+    color: #666;
+}
+
+/* Boutons */
+#toggle-flags, #toggle-language, #confirm-btn {
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+#toggle-flags:hover, #toggle-language:hover, #confirm-btn:hover {
+    background-color: #333;
+    border-color: #555;
+}
+
+#toggle-flags.active {
+    background-color: #4a9eff;
+    color: #ffffff;
+    border-color: #4a9eff;
+}
+
+/* Liste de résultats */
+#search-results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #333;
+    border-radius: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+    background-color: #2a2a2a;
+    display: none;
+    width: 100%;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    margin-top: 8px;
+}
+
+#search-results li {
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #333;
+    transition: background-color 0.2s ease;
+    overflow: visible;
+}
+
+#search-results li:last-child {
+    border-bottom: none;
+}
+
+#search-results li:hover {
+    background-color: #333;
+}
+
+#search-results li.active {
+    background-color: #444 !important;
+    color: white;
+    font-weight: 600;
+}
+
+#search-results li span {
+    transition: transform 0.3s ease;
+    display: inline-block;
+}
+
+/* Drapeaux dans la liste de recherche */
+#search-results li img {
+    width: 30px;
+    height: auto;
+    border: 1px solid #444;
+    border-radius: 4px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    z-index: 1;
+}
+
+/* Hover liste : Zoom 2.5, Translate 15%, Décalage texte 30px */
+#search-results li img:hover {
+    transform: scale(2.5) translateX(15%); 
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+    z-index: 1001;
+}
+
+#search-results li img:hover + span {
+    transform: translateX(30px); 
+}
+
+/* Scrollbar */
+#search-results::-webkit-scrollbar { width: 8px; }
+#search-results::-webkit-scrollbar-track { background-color: #1a1a1a; border-radius: 4px; }
+#search-results::-webkit-scrollbar-thumb { background-color: #444; border-radius: 4px; }
+#search-results::-webkit-scrollbar-thumb:hover { background-color: #555; }
+
+/* Conteneur du jeu */
+#game-container {
+    margin: 0 auto 30px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+#left-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 0 0 auto;
+}
+
+#game-box {
+    width: 1018px;
+    height: 400px;
+    background-color: #2a2a2a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+#game-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#guess-counter {
+    padding: 10px;
+    background-color: #2a2a2a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    text-align: center;
+    color: #e0e0e0;
+    font-weight: 600;
+}
+
+#restart-btn {
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    transition: all 0.2s ease;
+    width: 100%;
+    margin-top: 10px;
+    display: none;
+}
+
+#restart-btn:hover {
+    background-color: #333;
+    border-color: #555;
+}
+
+/* Table des réponses */
+#guesses-container {
+    width: 400px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+#guesses-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #2a2a2a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#guesses-table thead { background-color: #333; }
+#guesses-table th {
+    padding: 12px;
+    text-align: left;
+    color: #ffffff;
+    font-weight: 600;
+    border-bottom: 1px solid #444;
+}
+
+#guesses-table td {
+    padding: 12px;
+    border-bottom: 1px solid #333;
+    color: #e0e0e0;
+}
+
+#guesses-table img {
+    width: 60px;
+    height: 40px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    display: block;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#guesses-table img:hover {
+    transform: scale(2); 
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.4);
+    z-index: 1001;
+}
+
+/* Grille des drapeaux du bas */
+#flags-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 150px);
+    gap: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Confetti */
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 1;
+    }
+    25% {
+        transform: translateY(25vh) translateX(40px) rotate(90deg);
+        opacity: 1;
+    }
+    50% {
+        transform: translateY(50vh) translateX(-30px) rotate(180deg);
+        opacity: 1;
+    }
+    75% {
+        transform: translateY(75vh) translateX(50px) rotate(270deg);
+        opacity: 0.8;
+    }
+    to {
+        transform: translateY(100vh) translateX(0) rotate(360deg);
+        opacity: 0;
+    }
+}
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    animation: confetti-fall 2s ease-out forwards;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    h1 { font-size: 1.8em; }
+    #difficulty-btn { top: 10px; right: 10px; padding: 8px 12px; font-size: 12px; }
+    #game-container { flex-direction: column; }
+    #game-box { width: 100%; }
+    #search-input-wrapper { flex-direction: column; }
+    #guesses-container { width: 100%; }
+}

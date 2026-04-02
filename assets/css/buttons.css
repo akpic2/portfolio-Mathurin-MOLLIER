@@ -1,0 +1,121 @@
+/**
+ * buttons.css
+ * Styles pour tous les boutons: difficulté, toggle, confirm, restart, etc.
+ */
+
+#difficulty-btn,
+#hints-btn {
+    position: fixed;
+    top: 20px;
+    padding: 10px 15px;
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    border: 1px solid #333;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    z-index: 100;
+    transition: all 0.2s ease;
+}
+
+#difficulty-btn {
+    right: 20px;
+}
+
+#hints-btn {
+    right: 140px;
+}
+
+#difficulty-btn:hover,
+#hints-btn:hover {
+    background-color: #333;
+    border-color: #555;
+}
+
+#difficulty-easy, #difficulty-medium, #difficulty-hard, #difficulty-all {
+    padding: 15px 25px;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+#difficulty-easy { background: #2ecc71; }
+#difficulty-easy:hover { background: #27ae60; }
+#difficulty-medium { background: #f39c12; }
+#difficulty-medium:hover { background: #e67e22; }
+#difficulty-hard { background: #e74c3c; }
+#difficulty-hard:hover { background: #c0392b; }
+#difficulty-all { background: #3498db; }
+#difficulty-all:hover { background: #2980b9; }
+
+#toggle-flags, #toggle-language, #confirm-btn {
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+#toggle-flags:hover, #toggle-language:hover, #confirm-btn:hover {
+    background-color: #333;
+    border-color: #555;
+}
+
+#toggle-flags.active {
+    background-color: #4a9eff;
+    color: #ffffff;
+    border-color: #4a9eff;
+}
+
+#restart-btn {
+    padding: 12px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    transition: all 0.2s ease;
+    width: 100%;
+    margin-top: 10px;
+    display: none;
+}
+
+#restart-btn:hover {
+    background-color: #333;
+    border-color: #555;
+}
+#first-letter-hint, #reveal-answer-hint {
+    padding: 15px 25px;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+#first-letter-hint {
+    background: #9b59b6;
+}
+
+#first-letter-hint:hover {
+    background: #8e44ad;
+}
+
+#reveal-answer-hint {
+    background: #e74c3c;
+}
+
+#reveal-answer-hint:hover {
+    background: #c0392b;
+}
