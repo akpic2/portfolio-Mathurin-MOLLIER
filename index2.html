@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Parallax Grid + Liquid</title>
+  <style>
+    :root { --bg-0: #0b1114; --bg-1: #162127; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg-0), var(--bg-1));
+      overflow: hidden;
+      font-family: system-ui, sans-serif;
+      cursor: crosshair;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Canvas WebGL plein écran, transparent sur le fond */
+    #gridCanvas {
+      position: absolute;
+      inset: -6%;
+      width: 112%;
+      height: 112%;
+      pointer-events: none;
+    }
+
+    .hint {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      z-index: 3;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <section class="scene" id="scene">
+    <canvas id="gridCanvas"></canvas>
+  </section>
+  <p class="hint">Move mouse to test parallax grid</p>
+
+  <script>
+    const scene  = document.getElementById("scene");
+    const canvas = document.getElementById("gridCanvas");
+    const gl     = canvas.getContext("webgl", { antialias: true, alpha: true });
+    gl.getExtension("OES_standard_derivatives");
+
+    /* ════════════════════════════════════════════
+       VERTEX SHADER
+    ════════════════════════════════════════════ */
+    const VS = `
+      attribute vec2 a_pos;
+      varying   vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    /* ════════════════════════════════════════════
+       FRAGMENT SHADER
+       - La grille est dessinée SUR TOUT L'ÉCRAN en permanence
+       - Les UV sont déformés localement au curseur quand energy > 0
+       - Les lignes s'irisent dans la zone déformée
+    ════════════════════════════════════════════ */
+    const FS = `
+      #extension GL_OES_standard_derivatives : enable
+      precision highp float;
+
+      varying vec2 v_uv;
+      uniform vec2  u_res;
+      uniform float u_time;
+      uniform vec2  u_cursor;
+      uniform float u_energy;
+      uniform vec2  u_velocity;
+
+      /* Simplex noise 2D */
+      vec2 hash2(vec2 p) {
+        p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3)));
+        return -1.0 + 2.0*fract(sin(p)*43758.5453);
+      }
+      float snoise(vec2 p) {
+        const float K1=0.366025404, K2=0.211324865;
+        vec2 i=floor(p+(p.x+p.y)*K1), a=p-i+(i.x+i.y)*K2;
+        vec2 o=a.x>a.y?vec2(1,0):vec2(0,1);
+        vec2 b=a-o+K2, c=a-1.0+2.0*K2;
+        vec3 h=max(0.5-vec3(dot(a,a),dot(b,b),dot(c,c)),0.0);
+        vec3 n=h*h*h*h*vec3(dot(a,hash2(i)),dot(b,hash2(i+o)),dot(c,hash2(i+vec2(1))));
+        return dot(n,vec3(70.0));
+      }
+
+      /* Ligne de grille en coordonnées pixel */
+      float gridLine(vec2 px) {
+        float sp = 46.0;
+        vec2 g  = abs(fract(px/sp + 0.5) - 0.5) * sp;
+        vec2 fw = fwidth(px);
+        vec2 ln = smoothstep(fw*1.2, vec2(0.0), g - fw*0.5);
+        return max(ln.x, ln.y);
+      }
+
+      void main() {
+        vec2 uv = v_uv;
+        /* Passer en coordonnées pixel (résolution réelle du canvas) */
+        vec2 px = uv * u_res;
+        vec2 ar = vec2(u_res.x/u_res.y, 1.0);
+
+        /* Distance au curseur */
+        vec2  toC = (uv - u_cursor) * ar;
+        float dist = length(toC);
+        float env  = smoothstep(0.30, 0.0, dist) * u_energy;
+
+        /* ── Déformation des coordonnées pixel ── */
+        vec2 dPx = px;
+
+        if (env > 0.001) {
+          /* Ondulation radiale */
+          float wave  = sin(dist * 42.0 - u_time * 5.8);
+          vec2 radDir = dist > 0.001 ? normalize(toC)/ar : vec2(0.0);
+          dPx += radDir * wave * env * 9.0;
+
+          /* Turbulence organique (deux octaves, axes différents) */
+          float nx = snoise(uv*4.0 + vec2(u_time*0.5, 0.0));
+          float ny = snoise(uv*4.0 + vec2(0.0, u_time*0.5) + vec2(3.7,1.9));
+          float nx2= snoise(uv*9.0 - vec2(u_time*0.3, 0.0));
+          float ny2= snoise(uv*9.0 - vec2(0.0, u_time*0.3) + vec2(2.1,5.1));
+          dPx.x += (nx*0.6 + nx2*0.4) * env * 12.0;
+          dPx.y += (ny*0.6 + ny2*0.4) * env * 12.0;
+
+          /* Sillage directionnel */
+          float velMag = clamp(length(u_velocity)*12.0, 0.0, 1.0);
+          vec2 velN = length(u_velocity)>0.001 ? normalize(u_velocity) : vec2(0.0);
+          float stream = snoise(uv*6.0 - velN*u_time*2.5);
+          dPx += velN * stream * env * velMag * 9.0;
+        }
+
+        /* ── Grille ── */
+        float g = gridLine(dPx);
+
+        /* ── Couleur des lignes ── */
+        vec3 col = vec3(1.0); /* blanc de base */
+
+        /* Lueurs d'ambiance cyan et blanche (identiques à l'original) */
+        float glow1 = smoothstep(0.38, 0.0, length((uv - vec2(0.20, 0.70))*ar));
+        float glow2 = smoothstep(0.44, 0.0, length((uv - vec2(0.80, 0.30))*ar));
+        col = mix(col, vec3(0.01, 0.83, 0.84), glow1 * 0.45);
+
+        /* Coloration irisée eau dans la zone d'effet */
+        if (env > 0.001) {
+          float h = snoise(uv*7.0 + u_time*0.85)*0.5+0.5;
+          vec3 c0 = vec3(0.00, 0.90, 1.00); /* cyan  */
+          vec3 c1 = vec3(0.05, 0.38, 1.00); /* bleu  */
+          vec3 c2 = vec3(0.50, 0.05, 0.90); /* violet*/
+          vec3 iris = h < 0.5 ? mix(c0,c1,h*2.0) : mix(c1,c2,(h-0.5)*2.0);
+          col = mix(col, iris, env * 0.88);
+        }
+
+        /* Intensité :
+           - hors effet : très subtile comme l'original (rgba 0.05 × blanc)
+           - dans l'effet : beaucoup plus lumineuse et colorée */
+        float base      = 0.05 + glow1*0.10 + glow2*0.05;
+        float withEffect= base + env * 0.60;
+        float lineAlpha = g * withEffect;
+        lineAlpha = clamp(lineAlpha, 0.0, 1.0);
+
+        /* Pré-multiplication alpha */
+        gl_FragColor = vec4(col * lineAlpha, lineAlpha);
+      }
+    `;
+
+    /* ── Compile ── */
+    function mkShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        console.error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, mkShader(gl.VERTEX_SHADER,   VS));
+    gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog); gl.useProgram(prog);
+
+    const vbuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbuf);
+    gl.bufferData(gl.ARRAY_BUFFER,
+      new Float32Array([-1,-1, 1,-1, -1,1,  1,-1, 1,1, -1,1]),
+      gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes      = gl.getUniformLocation(prog, 'u_res');
+    const uTime     = gl.getUniformLocation(prog, 'u_time');
+    const uCursor   = gl.getUniformLocation(prog, 'u_cursor');
+    const uEnergy   = gl.getUniformLocation(prog, 'u_energy');
+    const uVelocity = gl.getUniformLocation(prog, 'u_velocity');
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    /* ── Resize : canvas = taille de la fenêtre × 1.12 pour le parallax ── */
+    let W, H;
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      /* Le canvas CSS fait 112% mais on rend à la taille de la fenêtre
+         pour que u_res corresponde aux pixels visibles */
+      canvas.width  = W;
+      canvas.height = H;
+      gl.viewport(0, 0, W, H);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    /* ── État souris ── */
+    const par = { x:0, y:0, vx:0, vy:0 }; /* parallax */
+    let mx=0.5, my=0.5;                     /* position shader (0..1) */
+    let lcx=0.5, lcy=0.5, lvx=0, lvy=0, lpx=0.5, lpy=0.5;
+    let energy = 0;
+
+    scene.addEventListener("mousemove", e => {
+      const rect = scene.getBoundingClientRect();
+      par.x =  ((e.clientX-rect.left)/rect.width)  *2-1;
+      par.y = -((e.clientY-rect.top) /rect.height) *2+1;
+      mx = (e.clientX-rect.left)/rect.width;
+      my = 1.0-(e.clientY-rect.top)/rect.height;
+    });
+    scene.addEventListener("mouseleave", () => {
+      par.x=0; par.y=0;
+    });
+
+    /* ── Boucle ── */
+    const t0 = performance.now();
+    function frame(ts) {
+      const t = (ts-t0)/1000;
+
+      /* Parallax sur le canvas (transform CSS, exactement comme l'original) */
+      par.vx += (par.x-par.vx)*0.08;
+      par.vy += (par.y-par.vy)*0.08;
+      const inten = Math.min(1, Math.hypot(par.vx, par.vy));
+      canvas.style.transformOrigin = `${50+par.vx*18}% ${50-par.vy*18}%`;
+      canvas.style.transform =
+        `translate3d(${par.vx*26}px,${par.vy*-20}px,0) scale(${1+inten*0.08})`;
+
+      /* Curseur lissé */
+      lcx += (mx-lcx)*0.10;
+      lcy += (my-lcy)*0.10;
+      lvx += ((lcx-lpx)-lvx)*0.15;
+      lvy += ((lcy-lpy)-lvy)*0.15;
+      lpx=lcx; lpy=lcy;
+
+      /* Energy : monte vite sur mouvement, descend vite à l'arrêt */
+      const speed = Math.hypot(lvx, lvy);
+      const target = Math.min(1.0, speed*20.0);
+      energy += (target-energy)*(target>energy ? 0.3 : 0.05);
+
+      gl.clearColor(0,0,0,0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(uRes,      W, H);
+      gl.uniform1f(uTime,     t);
+      gl.uniform2f(uCursor,   lcx, lcy);
+      gl.uniform1f(uEnergy,   energy);
+      gl.uniform2f(uVelocity, lvx, lvy);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

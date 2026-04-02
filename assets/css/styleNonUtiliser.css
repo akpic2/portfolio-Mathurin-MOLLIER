@@ -1,0 +1,293 @@
+@import url('https://fonts.googleapis.com/css2?family=Fahkwang:wght@300;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;700&display=swap');
+
+/* ================================
+    RESET & VARIABLES
+================================ */
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+:root {
+	--color-black: #000;
+	--color-white: #fff;
+	--color-accent: #028385;
+	--font-geometric: 'Roboto', sans-serif;
+    --font-fahkwang: 'Fahkwang', sans-serif; /* Title */
+    --font-body4: 'Nunito', sans-serif;/* Subtitle */
+    --font-body11: 'Exo 2', sans-serif;/* paragraph */
+}
+
+body {
+	width: 100%;
+	height: 100%;
+	font-family: var(--font-body11);
+	background: var(--color-black);
+	overflow-x: hidden;
+}
+html {
+	scroll-behavior: auto !important;
+}
+
+/* ================================
+    FORMES GÉOMÉTRIQUES EN FOND
+================================ */
+.geometric-background {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+}
+
+.shape {
+	position: absolute;
+	opacity: 0.15;
+	pointer-events: none;
+}
+
+.shape-1.circle {
+	width: 1000px;
+	height: 1000px;
+	background: #1a3a3f;
+	border-radius: 50%;
+	top: -400px;
+	left: -400px;
+	animation: float 20s ease-in-out infinite;
+}
+
+.shape-2.square {
+	width: 900px;
+	height: 900px;
+	background: #2a4a4f;
+	top: -200px;
+	right: -300px;
+	transform: rotate(25deg);
+	animation: float 25s ease-in-out infinite reverse;
+}
+
+.shape-3.triangle {
+	width: 0;
+	height: 0;
+	border-left: 700px solid transparent;
+	border-right: 700px solid transparent;
+	border-bottom: 1200px solid #1a4a4f;
+	bottom: -400px;
+	left: -600px;
+	animation: float 30s ease-in-out infinite;
+}
+
+.shape-4.circle {
+	width: 1200px;
+	height: 1200px;
+	background: #284a50;
+	border-radius: 50%;
+	bottom: -500px;
+	right: -400px;
+	animation: float 28s ease-in-out infinite reverse;
+}
+
+.shape-5.polygon {
+	width: 450px;
+	height: 450px;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%) rotate(45deg);
+	clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+	background: #1a3a4f;
+	animation: float 35s ease-in-out infinite;
+}
+
+@keyframes float {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(30px); }
+}
+
+/* ================================
+    PAGE D'ACCUEIL - HERO
+================================ */
+.hero {
+	position: relative;
+	width: 100%;
+	height: 100vh;
+	overflow: hidden;
+}
+
+.content {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	text-align: center;
+	color: white;
+	z-index: 10;
+	pointer-events: none;
+}
+
+h1 {
+	font-family: var(--font-fahkwang);
+	font-size: clamp(4rem, 14vw, 14rem);
+	font-weight: 700;
+	letter-spacing: 0.00em;
+	text-transform: uppercase;
+}
+
+.subtitle {
+	font-size: clamp(1rem, 3vw, 3rem);
+	letter-spacing: 0.2em;
+	opacity: 0.6;
+	margin-top: 1rem;
+}
+
+/* ================================
+    CANVAS ERASING
+================================ */
+#eraseCanvas {
+	position: absolute;
+	inset: 0;
+	z-index: 11;
+	cursor: crosshair;
+}
+
+/* ================================
+    ZONE CUBE
+================================ */
+.scroll-lock-zone {
+	width: 100%;
+	height: 100vh;
+	background: #363636;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	position: relative;
+}
+
+.cube-placeholder {
+	font-size: 2rem;
+	font-weight: bold;
+	color: #000;
+}
+
+/* ================================
+    FOOTER
+================================ */
+footer {
+	width: 100%;
+	background: #111;
+	color: #fff;
+	text-align: center;
+	padding: 2rem 0;
+	font-size: 1rem;
+	position: relative;
+}
+
+/* ================================
+    SCROLL INFO (DEBUG)
+================================ */
+.scroll-info {
+	position: fixed;
+	bottom: 2rem;
+	right: 2rem;
+	background: rgba(0, 0, 0, 0.8);
+	color: #fff;
+	padding: 1rem 1.5rem;
+	border-radius: 8px;
+	font-size: 0.9rem;
+	z-index: 1000;
+	font-family: 'Courier New', monospace;
+	pointer-events: none;
+}
+
+/* ================================
+    INSTRUCTIONS (optionnel)
+================================ */
+.instructions {
+	position: fixed;
+	bottom: 2rem;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 12;
+	opacity: 0.5;
+	text-transform: uppercase;
+	font-size: 0.8rem;
+}
+
+/* ================================
+    SCROLL PROGRESS BAR
+================================ */
+
+.scroll-progress {
+	position: fixed;
+	top: 50%;
+	right: 2.5rem;
+	transform: translateY(-50%);
+	width: 6px;
+	height: 40vh;
+	background: rgba(255, 255, 255, 0.15);
+	border-radius: 10px;
+	z-index: 100;
+	overflow: hidden;
+}
+
+.scroll-progress-fill {
+	position: absolute;
+	top: 0;
+	bottom: auto;
+	will-change: height;
+	width: 100%;
+	height: 0%;
+	background: #fff;
+	border-radius: 10px;
+	transition: height 0.1s linear;
+}
+
+#scrollProgress {
+    will-change: height; /* Prépare le GPU */
+    transition: none !important; /* La barre doit être instantanée pour ne pas bégayer */
+}
+/* ================================
+    INSTRUCTIONS INTERACTIVES
+================================ */
+.instructions-container {
+	position: fixed;
+	bottom: 3rem;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 100;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	opacity: 0.7;
+	transition: opacity 0.3s ease;
+	pointer-events: none;
+}
+
+.instructions-container:hover {
+	opacity: 1;
+}
+
+.instruction-icon {
+	color: rgba(255, 255, 255, 0.8);
+	animation: bounce 2s ease-in-out infinite;
+}
+
+.instruction-text {
+	font-family: var(--font-body4);
+	font-size: 0.9rem;
+	font-weight: 300;
+	color: rgba(255, 255, 255, 0.8);
+	text-transform: uppercase;
+	letter-spacing: 0.15em;
+}
+
+@keyframes bounce {
+	0%, 100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-10px);
+	}
+}

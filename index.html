@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio - Mathurin</title>
+    
+    <link rel="stylesheet" href="./assets/css/base.css">
+    <link rel="stylesheet" href="./assets/css/erase.css">
+    <link rel="stylesheet" href="./assets/css/scroll.css">
+    <link rel="stylesheet" href="./assets/css/progress.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+    <script src="./assets/js/erase.js" defer></script>
+    <script src="./assets/js/scrollStop.js" defer></script>
+    <script src="./assets/js/progressBar.js" defer></script>
+    <script src="./assets/js/geoScatter.js" defer></script>
+    <script src="./assets/js/config.js" defer></script>
+    <script src="./assets/js/three.config.js" defer></script>
+    <script src="./assets/js/three.utils.js" defer></script>
+    <script src="./assets/js/three.ui.js" defer></script>
+    <script src="./assets/js/three.textures.js" defer></script>
+    <script src="./assets/js/three.cube.js" defer></script>
+    <script src="./assets/js/Three.js" defer></script>
+    <script src="./assets/js/textHoverEffects.js" defer></script>
+</head>
+<body>
+
+    <div class="geometric-background">
+        <div class="shape rect-large"></div>
+        <div class="shape rectangle shape-0"></div>
+        <div class="shape circle shape-1"></div>
+        <div class="shape square shape-2"></div>
+        <div class="shape triangle shape-3"></div>
+        <div class="shape circle shape-4"></div>
+        <div class="shape circle shape-6"></div>
+        <div class="shape square shape-7"></div>
+        <div class="shape triangle shape-8"></div>
+    </div>
+
+    <section class="hero">
+        <div class="content">
+            <div class="title-container">
+                <h1>PORTFOLIO</h1>
+                <p class="subtitle">mathurin</p>
+            </div>
+        </div>
+        <canvas id="eraseCanvas"></canvas>
+    </section>
+
+    <section class="scroll-lock-zone" id="cubeSection">
+        
+    </section>
+
+    <div class="loading-screen" id="loadingScreen" aria-live="polite" aria-busy="true">
+        <div class="loading-inner">
+            <div class="loading-number" id="loadingNumber">0</div>
+        </div>
+    </div>
+
+    <footer id="footer">
+        <div class="footer-geo" aria-hidden="true">
+            <span class="footer-shape footer-shape-circle"></span>
+            <span class="footer-shape footer-shape-rect"></span>
+            <span class="footer-shape footer-shape-triangle"></span>
+        </div>
+        <div class="footer-inner">
+            <p class="footer-name">Mathurin Mollier</p>
+            <p class="footer-contact">
+                <a href="tel:+33769201246">07 69 20 12 46</a>
+                <span class="footer-separator">•</span>
+                <a href="mailto:mathurinmollier@gmail.com">mathurinmollier@gmail.com</a>
+            </p>
+        </div>
+        <p>© 2026 Mathurin. All rights reserved.</p>
+    </footer>
+
+    <div class="scroll-v-container">
+        <div class="scroll-info" id="scrollInfo">0px remaining</div>
+        
+        <div class="scroll-progress">
+            <div class="scroll-progress-fill" id="scrollProgress"></div>
+        </div>
+    </div>
+
+    <div class="instructions-container" id="instructions">
+        <div class="instruction-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 19V5M5 12l7-7 7 7"/>
+            </svg>
+        </div>
+        <p class="instruction-text" id="instructionText">Erase to discover</p>
+    </div>
+
+</body>
+</html>

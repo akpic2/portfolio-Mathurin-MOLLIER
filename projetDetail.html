@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Detail - Mathurin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* En-tête qui simule la face du cube */
+        .project-header {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .face-1 { background: #e74c3c; }
+        .face-2 { background: #3498db; }
+        .face-3 { background: #2ecc71; }
+        .face-4 { background: #f1c40f; }
+        .face-5 { background: #9b59b6; }
+        .face-6 { background: #e67e22; }
+
+        .project-header h1 {
+            font-size: clamp(3rem, 8vw, 8rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .project-header p {
+            font-size: clamp(1rem, 2vw, 2rem);
+            opacity: 0.8;
+        }
+
+        /* Section de contenu en dessous */
+        .project-content {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #111;
+        }
+
+        .project-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #fff;
+        }
+
+        .project-content p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .back-button {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            font-size: 16px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(-5px);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .gallery-item {
+            aspect-ratio: 16/9;
+            background: #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-button">← Back to Portfolio</a>
+
+    <div class="project-header" id="projectHeader">
+        <h1 id="projectTitle">Project Face #</h1>
+        <p>Detailed View</p>
+    </div>
+
+    <div class="project-content">
+        <h2>About This Project</h2>
+        <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor 
+            incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud 
+            exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+        </p>
+        <p>
+            Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu 
+            fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in 
+            culpa qui officia deserunt mollit anim id est laborum.
+        </p>
+
+        <h2>Gallery</h2>
+        <div class="gallery">
+            <div class="gallery-item">Image 1</div>
+            <div class="gallery-item">Image 2</div>
+            <div class="gallery-item">Image 3</div>
+            <div class="gallery-item">Image 4</div>
+        </div>
+
+        <h2>Technologies Used</h2>
+        <p>
+            React, Node.js, MongoDB, Three.js, GSAP, WebGL, etc.
+        </p>
+    </div>
+
+    <script>
+        // Récupérer le numéro de face depuis l'URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const faceNumber = urlParams.get('face') || '1';
+        
+        // Mettre à jour le titre
+        document.getElementById('projectTitle').textContent = `Project Face ${faceNumber}`;
+        
+        // Appliquer la couleur correspondante
+        const header = document.getElementById('projectHeader');
+        header.classList.add(`face-${faceNumber}`);
+    </script>
+
+</body>
+</html>

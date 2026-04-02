@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Fahkwang:wght@300;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;700&display=swap');
+
+/* RESET & VARIABLES (base commun) */
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	cursor: crosshair;
+}
+
+/* CURSEURS POUR ÉLÉMENTS CLIQUABLES */
+button, 
+a, 
+.clickable,
+[role="button"] {
+    /* Utilisation de la croix blanche pure (SVG) sans ombre noire */
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M16 10V22M10 16H22" stroke="white" stroke-width="4" stroke-linecap="square"/></svg>') 16 16, cell !important;
+}
+
+:root {
+	--pal-1: #67a9f0;
+	--pal-2: #7c67f0;
+	--pal-3: #677ef0;
+	--pal-4: #67d4f0;
+	--pal-5: #a660f0;
+	--pal-6: #3151f5;
+
+	--color-black: #0f1422;
+	--color-white: #e8edf7;
+	--color-accent: var(--pal-6);
+	--color-accent-soft: rgba(49, 81, 245, 0.42);
+	--color-surface: #141b2f;
+	--color-surface-2: #1a2440;
+	--color-bg-0: #0b1020;
+	--color-bg-1: #101833;
+	--color-text: rgba(232, 237, 247, 0.92);
+	--color-text-muted: rgba(197, 207, 227, 0.72);
+	--color-border: rgba(151, 170, 214, 0.2);
+	--glow-accent: 0 0 36px rgba(49, 81, 245, 0.3);
+	--font-geometric: 'Roboto', sans-serif;
+    --font-fahkwang: 'Fahkwang', sans-serif; /* Title */
+    --font-body4: 'Nunito', sans-serif;/* Subtitle */
+    --font-body11: 'Exo 2', sans-serif;/* paragraph */
+}
+
+body {
+	width: 100%;
+	height: 100%;
+	font-family: var(--font-body11);
+	color: var(--color-text);
+	background: radial-gradient(1200px 800px at 10% 10%, rgba(103, 169, 240, 0.14), transparent 60%),
+		linear-gradient(160deg, var(--color-bg-0), var(--color-bg-1));
+	overflow-x: hidden;
+}
+
+body.loading-active {
+	overflow: hidden;
+}
+
+body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	background: radial-gradient(1000px 800px at 85% 15%, rgba(103, 126, 240, 0.1), transparent 60%),
+		radial-gradient(800px 600px at 15% 85%, rgba(166, 96, 240, 0.14), transparent 65%);
+	z-index: 0;
+}
+
+body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="140" height="140" filter="url(%23n)" opacity="0.08"/></svg>');
+	opacity: 0.35;
+	z-index: 0;
+}
+
+/* LOADING OVERLAY */
+.loading-screen {
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #0f1422;
+	transition: transform 0.8s ease, opacity 0.4s ease;
+}
+
+.loading-screen.is-hidden {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.loading-screen.slide-out {
+	transform: translateY(-100%);
+}
+
+.loading-inner {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #e8edf7;
+	font-family: var(--font-body11);
+}
+
+.loading-number {
+	font-size: clamp(48px, 10vw, 160px);
+	font-weight: 700;
+	letter-spacing: 0.05em;
+}
+html {
+	scroll-behavior: auto !important;
+}
+
+/* FORMES GÉOMÉTRIQUES EN FOND */
+.geometric-background {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	filter: blur(0.4px);
+}
+
+.shape {
+    position: absolute;
+    opacity: 0.8; /* Pour qu'on voit un peu à travers les formes */
+    pointer-events: none;
+}
+
+
+
+/* SHAPE 0 - Rectangle */
+.shape-0.rectangle {
+    width: 800px;
+    height: 400px;
+    background: rgba(103, 169, 240, 0.62);
+    top: 10%;
+    left: 5%;
+    animation: float 18s ease-in-out infinite;
+}
+
+/* SHAPE 1 - Cercle */
+.shape-1.circle {
+	width: 1000px;
+	height: 1000px;
+	background: rgba(124, 103, 240, 0.42);
+	border-radius: 50%;
+	top: -400px;
+	left: -400px;
+	animation: float 20s ease-in-out infinite;
+}
+
+/* SHAPE 3 - Triangle */
+.shape-3.triangle {
+	width: 0;
+	height: 0;
+	border-left: 520px solid transparent;
+	border-right: 520px solid transparent;
+	border-bottom: 900px solid rgba(103, 126, 240, 0.48);
+	bottom: -320px;
+	left: -480px;
+	animation: float 30s ease-in-out infinite;
+}
+
+/* SHAPE 4 - Cercle */
+.shape-4.circle {
+	width: 1200px;
+	height: 1200px;
+	background: rgba(103, 212, 240, 0.44);
+	border-radius: 50%;
+	bottom: -500px;
+	right: -400px;
+	animation: float 28s ease-in-out infinite reverse;
+}
+
+/* SHAPE 6 - Hexagone */
+.shape-6.circle {
+    width: 600px;
+    height: 600px;
+    background: rgba(166, 96, 240, 0.46);
+    clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    top: 60%;
+    left: 35%;
+    animation: float 24s ease-in-out infinite;
+}
+
+/* SHAPE 7 - Carré */
+.shape-7.square {
+    width: 800px;
+    height: 300px;
+    background: rgba(49, 81, 245, 0.42);
+    top: 0%;
+    right: 0%;
+    transform: rotate(-15deg);
+    animation: float 26s ease-in-out infinite reverse;
+}
+
+@keyframes float {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(30px); }
+}
