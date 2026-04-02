@@ -70,6 +70,7 @@
     state.cursorVisualY = 0;
     state.hoveredFaceMaterialIndex = null;
     state.hasClickedAnyCube = false;
+    state.activeCategory = 'all';
 
     window.isCubeAnimating = false;
 
@@ -410,6 +411,77 @@
         return cube.projects[faceIdx] || cube.projects[0] || null;
     }
 
+    function getProjectCategories(project) {
+        const raw = project?.metadata?.category;
+        const list = Array.isArray(raw) ? raw : [raw];
+        const normalized = list
+            .map((value) => String(value || '').toLowerCase())
+            .filter(Boolean)
+            .map((value) => (value.includes('design') ? 'design' : 'dev'));
+        return normalized.length ? Array.from(new Set(normalized)) : ['dev'];
+    }
+
+    function isCubeAllowedByFilter(cube) {
+        if (!cube) return false;
+        if (state.activeCategory === 'all') return true;
+        const categories = Array.isArray(cube.projectCategories)
+            ? cube.projectCategories
+            : (cube.projectCategory ? [cube.projectCategory] : []);
+        return categories.includes(state.activeCategory);
+    }
+
+    function applyCategoryFilter(category) {
+        state.activeCategory = category || 'all';
+
+        state.cubes.forEach((cube) => {
+            const isAllowed = isCubeAllowedByFilter(cube);
+            cube.isFilteredOut = !isAllowed;
+            if (cube.isFilteredOut) {
+                cube.mesh.visible = false;
+                if (cube.exploredGlow) cube.exploredGlow.visible = false;
+            } else if (!state.introAnimationActive || cube.state !== 'intro') {
+                cube.mesh.visible = true;
+                if (typeof cube.updateExploredMarker === 'function') cube.updateExploredMarker();
+            }
+        });
+
+        if (state.hoveredCube && state.hoveredCube.isFilteredOut) {
+            setCubeHover(state.hoveredCube, false);
+            state.hoveredCube = null;
+            state.hoveredFaceMaterialIndex = null;
+            hideHoverHint();
+            setCanvasCursor(false);
+        }
+
+        const active = getActiveCube();
+        if (active && active.isFilteredOut) {
+            skipActiveCube();
+        }
+    }
+
+    function initCategoryFilterUi() {
+        const wrapper = document.getElementById('cubeCategoryFilter');
+        if (!wrapper) return;
+        const buttons = Array.from(wrapper.querySelectorAll('.cube-filter-btn'));
+        if (!buttons.length) return;
+
+        const syncActiveButton = (category) => {
+            buttons.forEach((button) => {
+                button.classList.toggle('is-active', button.dataset.category === category);
+            });
+        };
+
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const nextCategory = button.dataset.category || 'all';
+                syncActiveButton(nextCategory);
+                applyCategoryFilter(nextCategory);
+            });
+        });
+
+        syncActiveButton(state.activeCategory);
+    }
+
     function skipActiveCube() {
         const active = getActiveCube();
         if (!active) return;
@@ -540,6 +612,7 @@
         }
     }
 
+    initCategoryFilterUi();
     createActionUi();
     createHoverHintUi();
 
@@ -630,6 +703,10 @@
 
             if (elapsedTime < totalIntroDuration) {
                 state.cubes.forEach(cube => {
+                    if (cube.isFilteredOut) {
+                        cube.mesh.visible = false;
+                        return;
+                    }
                     if (cube.state === 'intro') {
                         cube.updateIntroAnimation(elapsedTime, delta);
                     }
@@ -655,6 +732,11 @@
         state.globalOrbitOscillationTime += CONFIG.orbitSpeedOscillationFrequency * delta;
 
         state.cubes.forEach(cube => {
+            if (cube.isFilteredOut) {
+                cube.mesh.visible = false;
+                if (cube.exploredGlow) cube.exploredGlow.visible = false;
+                return;
+            }
             const s = cube.mesh.scale.x + (cube.targetScale - cube.mesh.scale.x) * 0.1 * delta;
             cube.mesh.scale.set(s, s, s);
 
@@ -718,6 +800,7 @@
         const hoverableCubes = state.cubes.filter((c) =>
             c.mesh?.visible &&
             !c.isGhost &&
+            !c.isFilteredOut &&
             (
                 c.state === 'orbit' ||
                 c.state === 'moving-to-center' ||
@@ -832,7 +915,7 @@
             }
         } else if (!state.isDetailViewActive) {
             const hits = raycaster.intersectObjects(
-                state.cubes.filter(c => c.state === 'orbit').map(c => c.mesh),
+                state.cubes.filter(c => c.state === 'orbit' && !c.isFilteredOut).map(c => c.mesh),
                 false
             );
             if (hits.length > 0) {
@@ -885,7 +968,11 @@
         if (projects.length > 0) {
             project = projects[entry.offset % projects.length];
         }
-        return new ProjectCube(entry.index, project, entry.group);
+        const cube = new ProjectCube(entry.index, project, entry.group);
+        cube.projectCategories = getProjectCategories(project);
+        cube.projectCategory = cube.projectCategories[0] || 'dev';
+        cube.isFilteredOut = false;
+        return cube;
     }
 
     function processQueueSlice(budgetMs) {
@@ -894,6 +981,11 @@
             const entry = creationQueue.shift();
             const cube = createCubeForEntry(entry);
             state.cubes.push(cube);
+            if (!isCubeAllowedByFilter(cube)) {
+                cube.isFilteredOut = true;
+                cube.mesh.visible = false;
+                if (cube.exploredGlow) cube.exploredGlow.visible = false;
+            }
         }
         return creationQueue.length === 0;
     }
@@ -910,6 +1002,7 @@
             state.isReady = true;
             state.readyAt = performance.now();
             assetsReady = true;
+            applyCategoryFilter(state.activeCategory);
             if (state.pendingIntro) {
                 setTimeout(startIntroAnimation, 60);
             }
@@ -920,3 +1013,4 @@
 
     animate(0);
 })();
+
